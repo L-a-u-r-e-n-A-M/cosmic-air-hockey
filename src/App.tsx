@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { Ref } from 'react'
+import type { Ref, RefObject } from 'react'
 import './App.css'
 
 // types of some necessary functions for Circle
@@ -14,11 +14,16 @@ type PuckHandle = {
 }
 
 function App() {
+  const playerRef = useRef<CircleHandle>(null)
+  const opponentRef = useRef<CircleHandle>(null)
+  const puckRef = useRef<PuckHandle>(null)
+
   return (
     <>
-      <Player />
-      <Opponent />
-      <Puck />
+      <Player ref={playerRef} />
+      <Opponent ref={opponentRef} />
+      <Puck ref={puckRef} />
+      <DisplayDistance playerRef={playerRef} opponentRef={opponentRef} puckRef={puckRef} />
     </>
   )
 }
@@ -56,9 +61,52 @@ function Circle({ ref }: { ref?: Ref<CircleHandle> }) {
   )
 }
 
-function Player() {
-  // gets info from Circle component
+function DisplayDistance({ playerRef, opponentRef, puckRef }: {
+  playerRef: RefObject<CircleHandle | null>
+  opponentRef: RefObject<CircleHandle | null>
+  puckRef: RefObject<PuckHandle | null>
+}) {
+  const [distances, setDistances] = useState<{ player: number; opponent: number } | null>(null)
+
+  // updates distances whenever playerRef, opponentRef, or puckRef changes
+  useEffect(() => {
+    let animationFrame = 0
+
+    function updateDistances() {
+      const player = playerRef.current
+      const opponent = opponentRef.current
+      const puck = puckRef.current
+      if (player && opponent && puck) {
+        const playerDistance = puck.getDistance(player)
+        const opponentDistance = puck.getDistance(opponent)
+
+        setDistances(previous =>
+          previous?.player === playerDistance && previous.opponent === opponentDistance
+            ? previous
+            : { player: playerDistance, opponent: opponentDistance })
+      }
+      animationFrame = window.requestAnimationFrame(updateDistances)
+    }
+
+    animationFrame = window.requestAnimationFrame(updateDistances)
+    return () => window.cancelAnimationFrame(animationFrame)
+  }, [playerRef, opponentRef, puckRef])
+
+  return (
+    <>
+      <p>Distance between puck and player: {distances ? `${distances.player.toFixed(1)} px` : '_'}</p>
+      <p>Distance between puck and opponent: {distances ? `${distances.opponent.toFixed(1)} px` : '_'}</p>
+    </>
+  )
+}
+
+function Player({ ref }: { ref?: Ref<CircleHandle> }) {
+  // Share the Circle handle while retaining access for keyboard movement.
   const circleRef = useRef<CircleHandle>(null)
+  useImperativeHandle(ref, () => ({
+    moveBy: (x, y) => circleRef.current!.moveBy(x, y),
+    getCenter: () => circleRef.current!.getCenter(),
+  }), [])
 
   // Register input listeners and start the animation loop when Player mounts.
   useEffect(() => {
@@ -141,8 +189,8 @@ function Player() {
   return <Circle ref={circleRef} />
 }
 
-function Opponent() {
-  return <Circle />
+function Opponent({ ref }: { ref?: Ref<CircleHandle> }) {
+  return <Circle ref={ref} />
 }
 
 function Puck({ ref }: { ref?: Ref<PuckHandle> }) {
