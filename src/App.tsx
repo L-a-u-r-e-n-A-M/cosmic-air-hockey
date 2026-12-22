@@ -4,12 +4,8 @@ import './App.css'
 
 // types of some necessary functions for Circle
 type CircleHandle = {
+  getCenter: () => { x: number; y: number },
   moveBy: (x: number, y: number) => void
-  moveLeft: () => void
-  moveRight: () => void
-  moveUp: () => void
-  moveDown: () => void
-  getCenter: () => { x: number; y: number }
 }
 
 // type of the function getDistance for puck, which takes a object of type Circle handle and returns a number (distance)
@@ -32,7 +28,6 @@ function Circle({ ref }: { ref?: Ref<CircleHandle> }) {
 
   // useRef is here to access the div DOM element which is returned in the JSX for this function
   const elementRef = useRef<HTMLDivElement>(null)
-  const step = 10
 
   // useImperativeHandle used here so that only the required functions are passed as reference to the parent
   useImperativeHandle(ref, () => {
