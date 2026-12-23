@@ -46,7 +46,6 @@ function Container() {
           <Player ref={playerRef} />
           <Opponent ref={opponentRef} />
           <Puck ref={puckRef} playerRef={playerRef} opponentRef={opponentRef} />
-          <DisplayDistance playerRef={playerRef} opponentRef={opponentRef} puckRef={puckRef} />
         </div>
       </>
   )
