@@ -4,6 +4,7 @@ import './App.css'
 
 // types of some necessary functions for Circle
 type CircleHandle = {
+  setCoords: (x: number, y:number) => void,
   getCenter: () => { x: number; y: number },
   moveBy: (x: number, y: number) => void
 }
@@ -14,17 +15,38 @@ type PuckHandle = {
 }
 
 function App() {
+
+  return (
+    <>
+      <Container/>
+    </>
+  )
+}
+
+function Container() {
   const playerRef = useRef<CircleHandle>(null)
   const opponentRef = useRef<CircleHandle>(null)
   const puckRef = useRef<PuckHandle>(null)
 
   return (
-    <>
-      <Player ref={playerRef} />
-      <Opponent ref={opponentRef} />
-      <Puck ref={puckRef} />
-      <DisplayDistance playerRef={playerRef} opponentRef={opponentRef} puckRef={puckRef} />
-    </>
+      <>
+        <style>
+          {`
+                #container {
+                    width: 500px;
+                    height: 500px;
+                    border: 3px solid black;
+                    position: relative;
+                    margin: 20px;
+                }`}
+        </style>
+        <div id='container'>
+          <Player ref={playerRef} />
+          <Opponent ref={opponentRef} />
+          <Puck ref={puckRef} />
+          <DisplayDistance playerRef={playerRef} opponentRef={opponentRef} puckRef={puckRef} />
+        </div>
+      </>
   )
 }
 
@@ -40,17 +62,22 @@ function Circle({ ref }: { ref?: Ref<CircleHandle> }) {
       setPosition(position => ({ x: position.x + x, y: position.y + y }))
     }
 
+    function setCoords(x: number, y: number){
+      setPosition({x: x, y: y})
+    }
+
     function getCenter() {
       const bounds = elementRef.current!.getBoundingClientRect()
       return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
     }
-    return { moveBy, getCenter }
+    return { moveBy, getCenter, setCoords }
   }, [])
 
   return (
     <div
       ref={elementRef}
       style={{
+        position: 'absolute',
         height: 50,
         width: 50,
         backgroundColor: 'red',
@@ -106,6 +133,7 @@ function Player({ ref }: { ref?: Ref<CircleHandle> }) {
   useImperativeHandle(ref, () => ({
     moveBy: (x, y) => circleRef.current!.moveBy(x, y),
     getCenter: () => circleRef.current!.getCenter(),
+    setCoords: (x: number, y: number) => circleRef.current!.setCoords(x, y),
   }), [])
 
   // Register input listeners and start the animation loop when Player mounts.
@@ -166,6 +194,9 @@ function Player({ ref }: { ref?: Ref<CircleHandle> }) {
       }
       animationFrame = window.requestAnimationFrame(animate)
     }
+
+    // initializes player position
+    circleRef.current?.setCoords(50,50);
 
     // adds handlers
     window.addEventListener('keydown', handleKeyDown)
