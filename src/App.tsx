@@ -33,7 +33,7 @@ function Container() {
         <style>
           {`
                 #container {
-                    width: 500px;
+                    width: 800px;
                     height: 500px;
                     border: 3px solid black;
                     position: relative;
@@ -50,7 +50,10 @@ function Container() {
   )
 }
 
-function Circle({ ref }: { ref?: Ref<CircleHandle> }) {
+function Circle({ ref, movementArea = 'full' }: {
+  ref?: Ref<CircleHandle>
+  movementArea?: 'left' | 'right' | 'full'
+}) {
   const [position, setPosition] = useState({ x: 0, y: 0 })
 
   // useRef is here to access the div DOM element which is returned in the JSX for this function
@@ -58,12 +61,36 @@ function Circle({ ref }: { ref?: Ref<CircleHandle> }) {
 
   // useImperativeHandle used here so that only the required functions are passed as reference to the parent
   useImperativeHandle(ref, () => {
-    function moveBy(x: number, y: number) {
-      setPosition(position => ({ x: position.x + x, y: position.y + y }))
+    function getMovementBounds() {
+      const element = elementRef.current!
+      const container = element.offsetParent as HTMLElement
+      const halfWidth = container.clientWidth / 2
+      const minX = movementArea === 'right' ? halfWidth : 0
+      const rightEdge = movementArea === 'left' ? halfWidth : container.clientWidth
+      // Keep the entire circle inside its assigned area.
+      return {
+        minX,
+        minY: 0,
+        maxX: rightEdge - element.offsetWidth,
+        maxY: container.clientHeight - element.offsetHeight,
+      }
     }
 
-    function setCoords(x: number, y: number){
-      setPosition({x: x, y: y})
+    function moveBy(x: number, y: number) {
+      const { minX, minY, maxX, maxY } = getMovementBounds()
+      setPosition(position => ({
+        x: Math.min(maxX, Math.max(minX, position.x + x)),
+        y: Math.min(maxY, Math.max(minY, position.y + y)),
+      }))
+    }
+
+    function setCoords(x: number, y: number) {
+      const { minX, minY, maxX, maxY } = getMovementBounds()
+      // makes sure that position is in bounds
+      setPosition({
+        x: Math.min(maxX, Math.max(minX, x)),
+        y: Math.min(maxY, Math.max(minY, y)),
+      })
     }
 
     function getCenter() {
@@ -71,13 +98,15 @@ function Circle({ ref }: { ref?: Ref<CircleHandle> }) {
       return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
     }
     return { moveBy, getCenter, setCoords }
-  }, [])
+  }, [movementArea])
 
   return (
     <div
       ref={elementRef}
       style={{
         position: 'absolute',
+        left: 0,
+        top: 0,
         height: 50,
         width: 50,
         backgroundColor: 'red',
@@ -196,7 +225,7 @@ function Player({ ref }: { ref?: Ref<CircleHandle> }) {
     }
 
     // initializes player position
-    circleRef.current?.setCoords(50,50);
+    circleRef.current?.setCoords(10,200);
 
     // adds handlers
     window.addEventListener('keydown', handleKeyDown)
@@ -217,11 +246,23 @@ function Player({ ref }: { ref?: Ref<CircleHandle> }) {
     }
   }, [])
 
-  return <Circle ref={circleRef} />
+  return <Circle ref={circleRef} movementArea="left" />
 }
 
 function Opponent({ ref }: { ref?: Ref<CircleHandle> }) {
-  return <Circle ref={ref} />
+  const circleRef = useRef<CircleHandle>(null)
+  useImperativeHandle(ref, () => ({
+    moveBy: (x, y) => circleRef.current!.moveBy(x, y),
+    getCenter: () => circleRef.current!.getCenter(),
+    setCoords: (x, y) => circleRef.current!.setCoords(x, y),
+  }), [])
+
+  useEffect(() => {
+    // setCoords clamps this starting position to the right half.
+    circleRef.current?.setCoords(740, 200)
+  }, [])
+
+  return <Circle ref={circleRef} movementArea="right" />
 }
 
 function Puck({ ref }: { ref?: Ref<PuckHandle> }) {
