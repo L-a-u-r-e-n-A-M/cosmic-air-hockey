@@ -1,16 +1,18 @@
-import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { Ref, RefObject } from 'react'
 import './App.css'
 
 // types of some necessary functions for Circle
 type CircleHandle = {
+  getRadius: () => number
+  resetPosition: () => void
   setCoords: (x: number, y:number) => void,
   getCenter: () => { x: number; y: number },
   moveBy: (x: number, y: number) => void
 }
 
 // type of the function getDistance for puck, which takes a object of type Circle handle and returns a number (distance)
-type PuckHandle = {
+type PuckHandle = CircleHandle & {
   getDistance: (other: CircleHandle) => number
 }
 
@@ -43,15 +45,18 @@ function Container() {
         <div id='container'>
           <Player ref={playerRef} />
           <Opponent ref={opponentRef} />
-          <Puck ref={puckRef} />
+          <Puck ref={puckRef} playerRef={playerRef} opponentRef={opponentRef} />
           <DisplayDistance playerRef={playerRef} opponentRef={opponentRef} puckRef={puckRef} />
         </div>
       </>
   )
 }
 
-function Circle({ ref, movementArea = 'full' }: {
+// when putting this component in something else (Player, Opponent, Puck), you can define the movement area and radius
+function Circle({ ref, movementArea = 'full', radius = 25 }: {
+  // types
   ref?: Ref<CircleHandle>
+  radius?: number
   movementArea?: 'left' | 'right' | 'full'
 }) {
   const [position, setPosition] = useState({ x: 0, y: 0 })
@@ -62,6 +67,7 @@ function Circle({ ref, movementArea = 'full' }: {
   // useImperativeHandle used here so that only the required functions are passed as reference to the parent
   useImperativeHandle(ref, () => {
     function getMovementBounds() {
+
       const element = elementRef.current!
       const container = element.offsetParent as HTMLElement
       const halfWidth = container.clientWidth / 2
@@ -71,8 +77,8 @@ function Circle({ ref, movementArea = 'full' }: {
       return {
         minX,
         minY: 0,
-        maxX: rightEdge - element.offsetWidth,
-        maxY: container.clientHeight - element.offsetHeight,
+        maxX: Math.max(minX, rightEdge - element.offsetWidth),
+        maxY: Math.max(0, container.clientHeight - element.offsetHeight),
       }
     }
 
@@ -97,8 +103,27 @@ function Circle({ ref, movementArea = 'full' }: {
       const bounds = elementRef.current!.getBoundingClientRect()
       return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
     }
-    return { moveBy, getCenter, setCoords }
-  }, [movementArea])
+
+    // sets circle to the center of its movement bounds (center left for player, center right for opponent, center for puck)
+    function resetPosition() {
+      const { minX, minY, maxX, maxY } = getMovementBounds()
+      setCoords((minX + maxX) / 2, (minY + maxY) / 2)
+    }
+
+    // returns functions, including a getter for the radius
+    return { moveBy, getCenter, setCoords, resetPosition, getRadius: () => radius }
+  }, [movementArea, radius])
+
+  // Initially sets position of Circle (sets it again if radius or movementArea change)
+  useLayoutEffect(() => {
+    const element = elementRef.current!
+    const container = element.offsetParent as HTMLElement
+    const centerX = container.clientWidth * (movementArea === 'left' ? 0.25 : movementArea === 'right' ? 0.75 : 0.5)
+    setPosition({
+      x: Math.max(0, centerX - radius),
+      y: Math.max(0, container.clientHeight / 2 - radius),
+    })
+  }, [movementArea, radius])
 
   return (
     <div
@@ -107,8 +132,8 @@ function Circle({ ref, movementArea = 'full' }: {
         position: 'absolute',
         left: 0,
         top: 0,
-        height: 50,
-        width: 50,
+        height: radius * 2,
+        width: radius * 2,
         backgroundColor: 'red',
         borderRadius: '50%',
         transform: `translate(${position.x}px, ${position.y}px)`,
@@ -117,49 +142,13 @@ function Circle({ ref, movementArea = 'full' }: {
   )
 }
 
-function DisplayDistance({ playerRef, opponentRef, puckRef }: {
-  playerRef: RefObject<CircleHandle | null>
-  opponentRef: RefObject<CircleHandle | null>
-  puckRef: RefObject<PuckHandle | null>
-}) {
-  const [distances, setDistances] = useState<{ player: number; opponent: number } | null>(null)
+function Player({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: number }) {
 
-  // updates distances whenever playerRef, opponentRef, or puckRef changes
-  useEffect(() => {
-    let animationFrame = 0
-
-    function updateDistances() {
-      const player = playerRef.current
-      const opponent = opponentRef.current
-      const puck = puckRef.current
-      if (player && opponent && puck) {
-        const playerDistance = puck.getDistance(player)
-        const opponentDistance = puck.getDistance(opponent)
-
-        setDistances(previous =>
-          previous?.player === playerDistance && previous.opponent === opponentDistance
-            ? previous
-            : { player: playerDistance, opponent: opponentDistance })
-      }
-      animationFrame = window.requestAnimationFrame(updateDistances)
-    }
-
-    animationFrame = window.requestAnimationFrame(updateDistances)
-    return () => window.cancelAnimationFrame(animationFrame)
-  }, [playerRef, opponentRef, puckRef])
-
-  return (
-    <>
-      <p>Distance between puck and player: {distances ? `${distances.player.toFixed(1)} px` : '_'}</p>
-      <p>Distance between puck and opponent: {distances ? `${distances.opponent.toFixed(1)} px` : '_'}</p>
-    </>
-  )
-}
-
-function Player({ ref }: { ref?: Ref<CircleHandle> }) {
   // Share the Circle handle while retaining access for keyboard movement.
   const circleRef = useRef<CircleHandle>(null)
   useImperativeHandle(ref, () => ({
+    getRadius: () => circleRef.current!.getRadius(),
+    resetPosition: () => circleRef.current!.resetPosition(),
     moveBy: (x, y) => circleRef.current!.moveBy(x, y),
     getCenter: () => circleRef.current!.getCenter(),
     setCoords: (x: number, y: number) => circleRef.current!.setCoords(x, y),
@@ -224,9 +213,6 @@ function Player({ ref }: { ref?: Ref<CircleHandle> }) {
       animationFrame = window.requestAnimationFrame(animate)
     }
 
-    // initializes player position
-    circleRef.current?.setCoords(10,200);
-
     // adds handlers
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
@@ -246,37 +232,77 @@ function Player({ ref }: { ref?: Ref<CircleHandle> }) {
     }
   }, [])
 
-  return <Circle ref={circleRef} movementArea="left" />
+  return <Circle ref={circleRef} movementArea="left" radius={radius} />
 }
 
-function Opponent({ ref }: { ref?: Ref<CircleHandle> }) {
+function Opponent({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: number }) {
   const circleRef = useRef<CircleHandle>(null)
   useImperativeHandle(ref, () => ({
+    getRadius: () => circleRef.current!.getRadius(),
+    resetPosition: () => circleRef.current!.resetPosition(),
     moveBy: (x, y) => circleRef.current!.moveBy(x, y),
     getCenter: () => circleRef.current!.getCenter(),
     setCoords: (x, y) => circleRef.current!.setCoords(x, y),
   }), [])
 
-  useEffect(() => {
-    // setCoords clamps this starting position to the right half.
-    circleRef.current?.setCoords(740, 200)
-  }, [])
-
-  return <Circle ref={circleRef} movementArea="right" />
+  return <Circle ref={circleRef} movementArea="right" radius={radius} />
 }
 
-function Puck({ ref }: { ref?: Ref<PuckHandle> }) {
+function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
+  ref?: Ref<PuckHandle>
+  playerRef: RefObject<CircleHandle | null>
+  opponentRef: RefObject<CircleHandle | null>
+  radius?: number
+}) {
   const circleRef = useRef<CircleHandle>(null)
 
+  function getDistance(other: CircleHandle) {
+    const center = circleRef.current!.getCenter()
+    const otherCenter = other.getCenter()
+    return Math.hypot(center.x - otherCenter.x, center.y - otherCenter.y)
+  }
+
   useImperativeHandle(ref, () => ({
-    getDistance(other: CircleHandle) {
-      const center = circleRef.current!.getCenter()
-      const otherCenter = other.getCenter()
-      return Math.hypot(center.x - otherCenter.x, center.y - otherCenter.y)
-    },
+    getDistance,
+    getRadius: () => circleRef.current!.getRadius(),
+    resetPosition: () => circleRef.current!.resetPosition(),
+    moveBy: (x, y) => circleRef.current!.moveBy(x, y),
+    getCenter: () => circleRef.current!.getCenter(),
+    setCoords: (x, y) => circleRef.current!.setCoords(x, y),
   }), [])
 
-  return <Circle ref={circleRef} />
+  // checks for collisions every time the player or opponent moves
+  useEffect(() => {
+    let animationFrame = 0
+
+    function checkCollisions() {
+
+      // vars for info on puck, player, opponent
+      const puck = circleRef.current
+      const player = playerRef.current
+      const opponent = opponentRef.current
+
+      // checks if touching player or opponent. If so, everything resets its position
+      if (puck && player && opponent) {
+        const touchesPlayer = getDistance(player) < puck.getRadius() + player.getRadius()
+        const touchesOpponent = getDistance(opponent) < puck.getRadius() + opponent.getRadius()
+        if (touchesPlayer || touchesOpponent) {
+          player.resetPosition()
+          opponent.resetPosition()
+          puck.resetPosition()
+        }
+      }
+      // calls checkCollisions on the next repaint, so that this function always runs when there is a change
+      animationFrame = window.requestAnimationFrame(checkCollisions)
+    }
+
+    // calls checkCollisions on the next "repaint"-> when the browser redraws the images to show a change
+    // for example, a change in collision
+    animationFrame = window.requestAnimationFrame(checkCollisions)
+    return () => window.cancelAnimationFrame(animationFrame)
+  }, [playerRef, opponentRef])
+
+  return <Circle ref={circleRef} radius={radius} />
 }
 
 export default App
