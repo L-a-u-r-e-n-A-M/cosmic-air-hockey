@@ -43,6 +43,8 @@ function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
             velocityRef.current = { x: 0, y: 0 }
             circleRef.current!.resetPosition()
         },
+        getPosition: ()=> circleRef.current!.getPosition(),
+        getMovementBounds: () => circleRef.current!.getMovementBounds(),
         moveBy: (x, y) => circleRef.current!.moveBy(x, y),
         getCenter: () => circleRef.current!.getCenter(),
         setCoords: (x, y) => circleRef.current!.setCoords(x, y),
@@ -68,7 +70,15 @@ function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
                 const touchesPlayer = playerDistance < puck.getRadius() + player.getRadius()
                 const touchesOpponent = opponentDistance < puck.getRadius() + opponent.getRadius()
 
-                if (touchesPlayer || touchesOpponent) {
+                const movementBounds = puck.getMovementBounds()
+                const position = puck.getPosition()
+                const tolerance = 0.01;
+
+                const atBounds =
+                    position.x <= movementBounds.minX + tolerance ||
+                    position.x >= movementBounds.maxX - tolerance
+
+                if (touchesPlayer || touchesOpponent || atBounds) {
                     velocityRef.current = { x: 0, y: 0 }
                     player.resetPosition()
                     opponent.resetPosition()

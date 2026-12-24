@@ -6,6 +6,8 @@ type CircleHandle = {
     getRadius: () => number,
     getMass: () => number,
     resetPosition: () => void,
+    getPosition: () => {x: number, y: number},
+    getMovementBounds: () => {minX: number, minY: number, maxX: number, maxY: number},
     setCoords: (x: number, y:number) => void,
     getCenter: () => { x: number; y: number },
     moveBy: (x: number, y: number) => void
@@ -42,6 +44,18 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
             }
         }
 
+        function getPosition() {
+            const element = elementRef.current!
+            const container = element.offsetParent as HTMLElement
+            const bounds = element.getBoundingClientRect()
+            const containerBounds = container.getBoundingClientRect()
+
+            return {
+                x: bounds.left - containerBounds.left - container.clientLeft,
+                y: bounds.top - containerBounds.top - container.clientTop,
+            }
+        }
+
         function moveBy(x: number, y: number) {
             const { minX, minY, maxX, maxY } = getMovementBounds()
             setPosition(position => ({
@@ -71,7 +85,7 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
         }
 
         // returns functions, including a getter for the radius
-        return { moveBy, getCenter, setCoords, resetPosition, getRadius: () => radius, getMass: () => mass }
+        return { moveBy, getCenter, setCoords, resetPosition, getPosition, getMovementBounds, getRadius: () => radius, getMass: () => mass }
     }, [movementArea, radius])
 
     // Initially sets position of Circle (sets it again if radius or movementArea change)
