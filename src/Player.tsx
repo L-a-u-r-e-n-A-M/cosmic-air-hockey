@@ -11,6 +11,7 @@ function Player({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: number
     const circleRef = useRef<CircleHandle>(null)
     useImperativeHandle(ref, () => ({
         getRadius: () => circleRef.current!.getRadius(),
+        getMass: () => circleRef.current!.getMass(),
         resetPosition: () => circleRef.current!.resetPosition(),
         moveBy: (x, y) => circleRef.current!.moveBy(x, y),
         getCenter: () => circleRef.current!.getCenter(),

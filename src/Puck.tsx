@@ -15,6 +15,8 @@ function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
     radius?: number
 }) {
     const circleRef = useRef<CircleHandle>(null)
+    // Velocity is in pixels per second and persists between animation frames.
+    const velocityRef = useRef({ x: 0, y: 0 })
 
     function getDistance(other: CircleHandle) {
         const center = circleRef.current!.getCenter()
@@ -23,78 +25,77 @@ function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
     }
 
     // returns a 2D unit vector [x,y] pointing from Puck to another Circle
-    function getVector(other: CircleHandle) {
+    function getVector(other: CircleHandle): [number, number] {
         const center = circleRef.current!.getCenter();
         const otherCenter = other.getCenter();
 
-        const deltaX: number = center.x - otherCenter.x;
-        const deltaY: number = center.y - otherCenter.y;
+        const deltaX: number = otherCenter.x - center.x;
+        const deltaY: number = otherCenter.y - center.y;
         const magnitude: number = Math.hypot(deltaX, deltaY);
-        return [deltaX/magnitude, deltaY/magnitude];
+        return magnitude === 0 ? [0, 0] : [deltaX/magnitude, deltaY/magnitude];
     }
 
     useImperativeHandle(ref, () => ({
         getDistance,
         getRadius: () => circleRef.current!.getRadius(),
         getMass: () => circleRef.current!.getMass(),
-        resetPosition: () => circleRef.current!.resetPosition(),
+        resetPosition: () => {
+            velocityRef.current = { x: 0, y: 0 }
+            circleRef.current!.resetPosition()
+        },
         moveBy: (x, y) => circleRef.current!.moveBy(x, y),
         getCenter: () => circleRef.current!.getCenter(),
         setCoords: (x, y) => circleRef.current!.setCoords(x, y),
     }), [])
 
-    // checks for collisions every time the player or opponent moves
+    // Recalculate gravity, integrate movement, and check collisions each frame.
     useEffect(() => {
+        const GRAV_CONST = 10000 // Game gravity; acceleration is in pixels per second squared.
         let animationFrame = 0
+        let previousTime: number | null = null
 
-        function checkCollisions() {
-
-            // vars for info on puck, player, opponent
+        function animate(time: number) {
+            // Avoid a large movement jump after a slow frame or background tab.
+            const seconds = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05)
+            previousTime = time
             const puck = circleRef.current
             const player = playerRef.current
             const opponent = opponentRef.current
 
-            // checks if touching player or opponent. If so, everything resets its position
             if (puck && player && opponent) {
-                const touchesPlayer = getDistance(player) < puck.getRadius() + player.getRadius()
-                const touchesOpponent = getDistance(opponent) < puck.getRadius() + opponent.getRadius()
+                const playerDistance = getDistance(player)
+                const opponentDistance = getDistance(opponent)
+                const touchesPlayer = playerDistance < puck.getRadius() + player.getRadius()
+                const touchesOpponent = opponentDistance < puck.getRadius() + opponent.getRadius()
+
                 if (touchesPlayer || touchesOpponent) {
+                    velocityRef.current = { x: 0, y: 0 }
                     player.resetPosition()
                     opponent.resetPosition()
                     puck.resetPosition()
+                } else {
+                    // Clamp the denominator to avoid division by zero.
+                    const f1Mag = GRAV_CONST * puck.getMass() * player.getMass() / Math.max(playerDistance ** 2, 1)
+                    const f1Dir = getVector(player)
+                    const f2Mag = GRAV_CONST * puck.getMass() * opponent.getMass() / Math.max(opponentDistance ** 2, 1)
+                    const f2Dir = getVector(opponent)
+                    const f = [f1Dir[0] * f1Mag + f2Dir[0] * f2Mag,
+                               f1Dir[1] * f1Mag + f2Dir[1] * f2Mag]
+                    const a = [f[0] / puck.getMass(), f[1] / puck.getMass()]
+
+                    // Acceleration changes velocity; velocity changes position.
+                    const velocity = velocityRef.current
+                    velocity.x += a[0] * seconds
+                    velocity.y += a[1] * seconds
+                    puck.moveBy(velocity.x * seconds, velocity.y * seconds)
                 }
             }
-            // calls checkCollisions on the next repaint, so that this function always runs when there is a change
-            animationFrame = window.requestAnimationFrame(checkCollisions)
+            animationFrame = window.requestAnimationFrame(animate)
         }
 
-        // calls checkCollisions on the next "repaint"-> when the browser redraws the images to show a change
-        // for example, a change in collision
-        animationFrame = window.requestAnimationFrame(checkCollisions)
+        animationFrame = window.requestAnimationFrame(animate)
         return () => window.cancelAnimationFrame(animationFrame)
     }, [playerRef, opponentRef])
-
-    // handles movement
-    useEffect(()=>{
-        const puck = circleRef.current;
-        const player = playerRef.current;
-        const opponent = opponentRef.current;
-        const GRAV_CONST = 100;
-
-        if (puck && player && opponent){
-            const f1Mag = (GRAV_CONST * puck.getMass() * player.getMass())/Math.pow(getDistance(player), 2);
-            const f1Dir = getVector(player);
-            const f1 = [f1Dir[0] * f1Mag, f1Dir[1] * f1Mag];
-
-            const f2Mag = (GRAV_CONST * puck.getMass() * opponent.getMass())/Math.pow(getDistance(opponent), 2);
-            const f2Dir = getVector(opponent);
-            const f2 = [f2Dir[0] * f2Mag, f2Dir[1] * f2Mag];
-
-            const f = [f1[0] + f2[0], f1[1] + f2[1]];
-            const a = [f[0]/puck.getMass(), f[1]/puck.getMass()];
-        }
-
-    },[])
 
     return <Circle ref={circleRef} radius={radius} />
 }

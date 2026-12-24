@@ -19,7 +19,7 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
     movementArea?: 'left' | 'right' | 'full'
 }) {
     const [position, setPosition] = useState({ x: 0, y: 0 })
-    const [mass, setMass] = useState<number>(1);
+    const mass = 100;
 
     // useRef is here to access the div DOM element which is returned in the JSX for this function
     const elementRef = useRef<HTMLDivElement>(null)
