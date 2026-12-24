@@ -15,15 +15,16 @@ type CircleHandle = {
 }
 
 // when putting this component in something else (Player, Opponent, Puck), you can define the movement area and radius
-function Circle({ ref, movementArea = 'full', radius = 25 }: {
+function Circle({ ref, movementArea = 'full' }: {
     // types
     ref?: Ref<CircleHandle>
     radius?: number
     movementArea?: 'left' | 'right' | 'full'
 }) {
     const [position, setPosition] = useState({ x: 0, y: 0 });
+    const [mass, setMass] = useState(images[0].mass);
+    const [radius, setRadius] = useState(images[0].radius);
     const [planetNumber, setPlanetNumber] = useState(0)
-    const mass = 100;
     const letters = ['z','x','c','v','b','n','m',',','.'];
 
     // useRef is here to access the div DOM element which is returned in the JSX for this function
@@ -114,9 +115,13 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
 
             if (!isNaN(Number(key)) && movementArea === "left" && key != '0'){
                 setPlanetNumber(Number(key) - 1);
+                setMass(images[Number(key)-1].mass);
+                setRadius(images[Number(key)-1].radius);
             }
             if (letters.includes(key) && movementArea === "right"){
                 setPlanetNumber(letters.indexOf(key));
+                setMass(images[letters.indexOf(key)].mass);
+                setRadius(images[letters.indexOf(key)].radius);
             }
         }
 
@@ -136,9 +141,12 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
                 top: 0,
                 height: radius * 2,
                 width: radius * 2,
-                backgroundColor: 'black',
+                backgroundColor: 'white',
                 borderRadius: '50%',
                 transform: `translate(${position.x}px, ${position.y}px)`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
             }}
         >
             <img

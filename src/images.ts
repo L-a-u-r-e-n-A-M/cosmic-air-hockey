@@ -1,4 +1,4 @@
-const SCALE_CONST = 1;
+const SCALE_CONST = 400;
 
 // this gives the actual masses and radii of these planets
 // masses are *10^24 kg, radii are in kms
@@ -44,7 +44,9 @@ const images = [
         radius: 1188/SCALE_CONST
     },
     {
-        image: "assets/CosmicDonut.png"
+        image: "assets/CosmicDonut.png",
+        mass: 1,
+        radius: 10000/SCALE_CONST,
     }
 ]
 
