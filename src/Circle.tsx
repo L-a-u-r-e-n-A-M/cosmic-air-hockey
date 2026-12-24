@@ -3,8 +3,9 @@ import type { Ref } from 'react'
 
 // types of some necessary functions for Circle
 type CircleHandle = {
-    getRadius: () => number
-    resetPosition: () => void
+    getRadius: () => number,
+    getMass: () => number,
+    resetPosition: () => void,
     setCoords: (x: number, y:number) => void,
     getCenter: () => { x: number; y: number },
     moveBy: (x: number, y: number) => void
