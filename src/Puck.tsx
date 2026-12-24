@@ -8,15 +8,17 @@ type PuckHandle = CircleHandle & {
     getDistance: (other: CircleHandle) => number
 }
 
-function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
+function Puck({ ref, playerRef, opponentRef, onScore, radius = 25 }: {
     ref?: Ref<PuckHandle>
     playerRef: RefObject<CircleHandle | null>
     opponentRef: RefObject<CircleHandle | null>
+    onScore: (playerPoints: number, opponentPoints: number) => void
     radius?: number
 }) {
     const circleRef = useRef<CircleHandle>(null)
     // Velocity is in pixels per second and persists between animation frames.
     const velocityRef = useRef({ x: 0, y: 0 })
+
 
     function getDistance(other: CircleHandle) {
         const center = circleRef.current!.getCenter()
@@ -74,11 +76,18 @@ function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
                 const position = puck.getPosition()
                 const tolerance = 0.01;
 
-                const atBounds =
-                    position.x <= movementBounds.minX + tolerance ||
-                    position.x >= movementBounds.maxX - tolerance
+                const playerScores = position.x >= movementBounds.maxX - tolerance;
 
-                if (touchesPlayer || touchesOpponent || atBounds) {
+                const opponentScores = position.x <= movementBounds.minX + tolerance;
+
+                // Preserve the scoring rules and report both increments together.
+                const playerPoints = (playerScores ? 5 : 0) + (touchesOpponent ? 1 : 0)
+                const opponentPoints = (opponentScores ? 5 : 0) + (touchesPlayer ? 1 : 0)
+                if (playerPoints || opponentPoints) {
+                    onScore(playerPoints, opponentPoints)
+                }
+
+                if (touchesPlayer || touchesOpponent || playerScores || opponentScores) {
                     velocityRef.current = { x: 0, y: 0 }
                     player.resetPosition()
                     opponent.resetPosition()
@@ -105,7 +114,7 @@ function Puck({ ref, playerRef, opponentRef, radius = 25 }: {
 
         animationFrame = window.requestAnimationFrame(animate)
         return () => window.cancelAnimationFrame(animationFrame)
-    }, [playerRef, opponentRef])
+    }, [playerRef, opponentRef, onScore])
 
     return <Circle ref={circleRef} radius={radius} />
 }
