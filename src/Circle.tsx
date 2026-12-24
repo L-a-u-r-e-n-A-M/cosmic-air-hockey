@@ -24,6 +24,7 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const [planetNumber, setPlanetNumber] = useState(0)
     const mass = 100;
+    const letters = ['z','x','c','v','b','n','m',',','.'];
 
     // useRef is here to access the div DOM element which is returned in the JSX for this function
     const elementRef = useRef<HTMLDivElement>(null)
@@ -113,6 +114,9 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
 
             if (!isNaN(Number(key)) && movementArea === "left" && key != '0'){
                 setPlanetNumber(Number(key) - 1);
+            }
+            if (letters.includes(key) && movementArea === "right"){
+                setPlanetNumber(letters.indexOf(key));
             }
         }
 
