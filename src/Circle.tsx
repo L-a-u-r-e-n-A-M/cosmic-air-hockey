@@ -1,5 +1,6 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useImperativeHandle, useLayoutEffect, useEffect, useRef, useState } from 'react'
 import type { Ref } from 'react'
+import images from './images';
 
 // types of some necessary functions for Circle
 type CircleHandle = {
@@ -20,7 +21,8 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
     radius?: number
     movementArea?: 'left' | 'right' | 'full'
 }) {
-    const [position, setPosition] = useState({ x: 0, y: 0 })
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    const [planetNumber, setPlanetNumber] = useState(0)
     const mass = 100;
 
     // useRef is here to access the div DOM element which is returned in the JSX for this function
@@ -99,6 +101,28 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
         })
     }, [movementArea, radius])
 
+    useEffect(() => {
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.ctrlKey || event.metaKey || event.altKey ||
+                (event.target instanceof HTMLElement &&
+                    (event.target.isContentEditable || event.target.closest('input, textarea, select')))) {
+                return
+            }
+
+            const key = event.key;
+
+            if (!isNaN(Number(key)) && movementArea === "left" && key != '0'){
+                setPlanetNumber(Number(key) - 1);
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown)
+        }
+    }, [])
+
     return (
         <div
             ref={elementRef}
@@ -108,11 +132,21 @@ function Circle({ ref, movementArea = 'full', radius = 25 }: {
                 top: 0,
                 height: radius * 2,
                 width: radius * 2,
-                backgroundColor: 'red',
+                backgroundColor: 'black',
                 borderRadius: '50%',
                 transform: `translate(${position.x}px, ${position.y}px)`,
             }}
-        />
+        >
+            <img
+                src={images[planetNumber].image}
+                alt={"image of a planet"}
+                style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                }}
+            />
+        </div>
     )
 }
 

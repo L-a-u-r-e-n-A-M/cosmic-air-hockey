@@ -53,6 +53,8 @@ function Container({ onScore }: { onScore: OnScore }) {
                     border: 3px solid black;
                     position: relative;
                     margin: auto;
+                    background-image: url(assets/Stars.png);
+                    background-repeat: repeat;
                 }`}
         </style>
         <div id='container'>
