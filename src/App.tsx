@@ -41,6 +41,7 @@ function Points({ points }: { points: PointsTotal }) {
 function Container({ onScore }: { onScore: OnScore }) {
   const playerRef = useRef<CircleHandle>(null)
   const opponentRef = useRef<CircleHandle>(null)
+  const pausedRef = useRef(false)
   const puckRef = useRef<PuckHandle>(null)
 
   return (
@@ -58,9 +59,9 @@ function Container({ onScore }: { onScore: OnScore }) {
                 }`}
         </style>
         <div id='container'>
-          <Player ref={playerRef} />
-          <Opponent ref={opponentRef} />
-          <Puck ref={puckRef} playerRef={playerRef} opponentRef={opponentRef} onScore={onScore} />
+          <Player pausedRef={pausedRef} ref={playerRef} />
+          <Opponent pausedRef={pausedRef} ref={opponentRef} />
+          <Puck pausedRef={pausedRef} ref={puckRef} playerRef={playerRef} opponentRef={opponentRef} onScore={onScore} />
         </div>
       </>
   )

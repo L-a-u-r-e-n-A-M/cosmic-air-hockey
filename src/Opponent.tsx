@@ -1,8 +1,8 @@
-import { useImperativeHandle, useRef, useEffect, type Ref} from 'react';
+import { useImperativeHandle, useRef, useEffect, type Ref, type RefObject} from 'react';
 import {type CircleHandle} from "./Circle";
 import Circle from "./Circle";
 
-function Opponent({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: number }) {
+function Opponent({ ref, pausedRef, radius = 25 }: { ref?: Ref<CircleHandle>; pausedRef?: RefObject<boolean>; radius?: number }) {
     const circleRef = useRef<CircleHandle>(null)
     useImperativeHandle(ref, () => ({
         getRadius: () => circleRef.current!.getRadius(),
@@ -93,7 +93,7 @@ function Opponent({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: numb
         }
     }, [])
 
-    return <Circle ref={circleRef} movementArea="right" radius={radius} />
+    return <Circle ref={circleRef} pausedRef={pausedRef} movementArea="right" radius={radius} />
 }
 
 export default Opponent;

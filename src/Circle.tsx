@@ -1,5 +1,5 @@
 import { useImperativeHandle, useLayoutEffect, useEffect, useRef, useState } from 'react'
-import type { Ref } from 'react'
+import type { Ref, RefObject } from 'react'
 import images from './images';
 
 // types of some necessary functions for Circle
@@ -15,8 +15,9 @@ type CircleHandle = {
 }
 
 // when putting this component in something else (Player, Opponent, Puck), you can define the movement area and radius
-function Circle({ ref, movementArea = 'full' }: {
+function Circle({ ref, movementArea = 'full', pausedRef }: {
     // types
+    pausedRef?: RefObject<boolean>
     ref?: Ref<CircleHandle>
     radius?: number
     movementArea?: 'left' | 'right' | 'full'
@@ -61,6 +62,7 @@ function Circle({ ref, movementArea = 'full' }: {
         }
 
         function moveBy(x: number, y: number) {
+            if (pausedRef?.current) return
             const { minX, minY, maxX, maxY } = getMovementBounds()
             setPosition(position => ({
                 x: Math.min(maxX, Math.max(minX, position.x + x)),
@@ -96,7 +98,7 @@ function Circle({ ref, movementArea = 'full' }: {
 
         // returns functions, including a getter for the radius
         return { moveBy, getCenter, setCoords, resetPosition, getPosition, getMovementBounds, getRadius: () => radius, getMass: () => mass }
-    }, [movementArea, radius])
+    }, [movementArea, radius, mass, pausedRef])
 
     // Initially sets position of Circle (sets it again if radius or movementArea change)
     useLayoutEffect(() => {
@@ -118,6 +120,7 @@ function Circle({ ref, movementArea = 'full' }: {
         }
 
         function handleKeyDown(event: KeyboardEvent) {
+            if (pausedRef?.current) return
             if (event.ctrlKey || event.metaKey || event.altKey ||
                 (event.target instanceof HTMLElement &&
                     (event.target.isContentEditable || event.target.closest('input, textarea, select')))) {
@@ -166,7 +169,7 @@ function Circle({ ref, movementArea = 'full' }: {
                 transform: `translate(${position.x}px, ${position.y}px)`,
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center'
+                justifyContent: 'center',
             }}
         >
             <img

@@ -1,20 +1,23 @@
-import { useEffect, useImperativeHandle, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { Ref, RefObject, } from 'react';
 import {type CircleHandle} from "./Circle";
 import Circle from "./Circle";
+import explosionImage from '../assets/Explosion.png';
 
 // type of the function getDistance for puck, which takes a object of type Circle handle and returns a number (distance)
 type PuckHandle = CircleHandle & {
     getDistance: (other: CircleHandle) => number
 }
 
-function Puck({ ref, playerRef, opponentRef, onScore, radius = 25 }: {
+function Puck({ ref, playerRef, opponentRef, onScore, pausedRef, radius = 25 }: {
+    pausedRef: RefObject<boolean>
     ref?: Ref<PuckHandle>
     playerRef: RefObject<CircleHandle | null>
     opponentRef: RefObject<CircleHandle | null>
     onScore: (playerPoints: number, opponentPoints: number) => void
     radius?: number
 }) {
+    const [explosion, setExplosion] = useState<{ x: number; y: number; size: number } | null>(null)
     const circleRef = useRef<CircleHandle>(null)
     // Velocity is in pixels per second and persists between animation frames.
     const velocityRef = useRef({ x: 0, y: 0 })
@@ -57,6 +60,7 @@ function Puck({ ref, playerRef, opponentRef, onScore, radius = 25 }: {
         const GRAV_CONST = 10000 // Game gravity; acceleration is in pixels per second squared.
         let animationFrame = 0
         let previousTime: number | null = null
+        let resetTimer: number | undefined
 
         function animate(time: number) {
             // Avoid a large movement jump after a slow frame or background tab.
@@ -66,7 +70,7 @@ function Puck({ ref, playerRef, opponentRef, onScore, radius = 25 }: {
             const player = playerRef.current
             const opponent = opponentRef.current
 
-            if (puck && player && opponent) {
+            if (puck && player && opponent && !pausedRef.current) {
                 const playerDistance = getDistance(player)
                 const opponentDistance = getDistance(opponent)
                 const touchesPlayer = playerDistance < puck.getRadius() + player.getRadius()
@@ -89,9 +93,23 @@ function Puck({ ref, playerRef, opponentRef, onScore, radius = 25 }: {
 
                 if (touchesPlayer || touchesOpponent || playerScores || opponentScores) {
                     velocityRef.current = { x: 0, y: 0 }
-                    player.resetPosition()
-                    opponent.resetPosition()
-                    puck.resetPosition()
+                    pausedRef.current = true
+
+                    if (touchesPlayer || touchesOpponent){
+                        setExplosion({
+                            x: position.x + puck.getRadius(),
+                            y: position.y + puck.getRadius(),
+                            size: Math.max(160, puck.getRadius() * 6),
+                        })
+                    }
+                    resetTimer = window.setTimeout(() => {
+                        playerRef.current?.resetPosition()
+                        opponentRef.current?.resetPosition()
+                        circleRef.current?.resetPosition()
+                        setExplosion(null)
+                        previousTime = null
+                        pausedRef.current = false
+                    }, 2000)
                 } else {
                     // Clamp the denominator to avoid division by zero.
                     const f1Mag = GRAV_CONST * puck.getMass() * player.getMass() / Math.max(playerDistance ** 2, 1)
@@ -113,10 +131,33 @@ function Puck({ ref, playerRef, opponentRef, onScore, radius = 25 }: {
         }
 
         animationFrame = window.requestAnimationFrame(animate)
-        return () => window.cancelAnimationFrame(animationFrame)
-    }, [playerRef, opponentRef, onScore])
+        return () => {
+            window.cancelAnimationFrame(animationFrame)
+            window.clearTimeout(resetTimer)
+            pausedRef.current = false
+        }
+    }, [playerRef, opponentRef, onScore, pausedRef])
 
-    return <Circle ref={circleRef} radius={radius} />
+    return (
+        <>
+            {explosion && (
+                <img
+                    src={explosionImage}
+                    alt=""
+                    style={{
+                        position: 'absolute',
+                        left: explosion.x,
+                        top: explosion.y,
+                        width: explosion.size,
+                        height: explosion.size,
+                        transform: 'translate(-50%, -50%)',
+                        pointerEvents: 'none',
+                    }}
+                />
+            )}
+            <Circle ref={circleRef} pausedRef={pausedRef} radius={radius} />
+        </>
+    )
 }
 
 export default Puck;

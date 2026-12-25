@@ -1,11 +1,11 @@
-import type { Ref } from 'react';
+import type { Ref, RefObject } from 'react';
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import { type CircleHandle } from "./Circle.tsx";
 import Circle from './Circle';
 
 
 
-function Player({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: number }) {
+function Player({ ref, pausedRef, radius = 25 }: { ref?: Ref<CircleHandle>; pausedRef?: RefObject<boolean>; radius?: number }) {
 
     // Share the Circle handle while retaining access for keyboard movement.
     const circleRef = useRef<CircleHandle>(null)
@@ -98,7 +98,7 @@ function Player({ ref, radius = 25 }: { ref?: Ref<CircleHandle>; radius?: number
         }
     }, [])
 
-    return <Circle ref={circleRef} movementArea="left" radius={radius} />
+    return <Circle ref={circleRef} pausedRef={pausedRef} movementArea="left" radius={radius} />
 }
 
 export default Player;
