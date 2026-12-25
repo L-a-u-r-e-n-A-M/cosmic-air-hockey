@@ -29,6 +29,11 @@ const images = [
         radius: 71492/SCALE_CONST
     },
     {
+        image: "assets/Saturn.png",
+        mass: 568,
+        radius: 60268/SCALE_CONST
+    },
+    {
         image: "assets/Uranus.png",
         mass: 86.8,
         radius: 25559/SCALE_CONST

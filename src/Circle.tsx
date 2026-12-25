@@ -25,7 +25,7 @@ function Circle({ ref, movementArea = 'full' }: {
     const [mass, setMass] = useState(images[0].mass);
     const [radius, setRadius] = useState(images[0].radius);
     const [planetNumber, setPlanetNumber] = useState(0)
-    const letters = ['z','x','c','v','b','n','m',',','.'];
+    const letters = ['z','x','c','v','b','n','m',',','.','/'];
 
     // useRef is here to access the div DOM element which is returned in the JSX for this function
     const elementRef = useRef<HTMLDivElement>(null)
@@ -86,6 +86,12 @@ function Circle({ ref, movementArea = 'full' }: {
         function resetPosition() {
             const { minX, minY, maxX, maxY } = getMovementBounds()
             setCoords((minX + maxX) / 2, (minY + maxY) / 2)
+            if (movementArea === "full"){
+                let num = Math.floor(Math.random() * 4);
+                setPlanetNumber(num);
+                setRadius(images[num].radius);
+                setMass(images[num].mass);
+            }
         }
 
         // returns functions, including a getter for the radius
@@ -104,6 +110,13 @@ function Circle({ ref, movementArea = 'full' }: {
     }, [movementArea, radius])
 
     useEffect(() => {
+        if (movementArea === 'full'){
+            let num = Math.floor(Math.random() * 4);
+            setPlanetNumber(num);
+            setRadius(images[num].radius);
+            setMass(images[num].mass);
+        }
+
         function handleKeyDown(event: KeyboardEvent) {
             if (event.ctrlKey || event.metaKey || event.altKey ||
                 (event.target instanceof HTMLElement &&
@@ -113,10 +126,17 @@ function Circle({ ref, movementArea = 'full' }: {
 
             const key = event.key;
 
-            if (!isNaN(Number(key)) && movementArea === "left" && key != '0'){
-                setPlanetNumber(Number(key) - 1);
-                setMass(images[Number(key)-1].mass);
-                setRadius(images[Number(key)-1].radius);
+            if (!isNaN(Number(key)) && movementArea === "left"){
+                if (key != '0'){
+                    setPlanetNumber(Number(key) - 1);
+                    setMass(images[Number(key)-1].mass);
+                    setRadius(images[Number(key)-1].radius);
+                }
+                else {
+                    setPlanetNumber(9);
+                    setMass(images[9].mass);
+                    setRadius(images[9].radius);
+                }
             }
             if (letters.includes(key) && movementArea === "right"){
                 setPlanetNumber(letters.indexOf(key));
@@ -141,7 +161,7 @@ function Circle({ ref, movementArea = 'full' }: {
                 top: 0,
                 height: radius * 2,
                 width: radius * 2,
-                backgroundColor: 'white',
+                backgroundColor: 'black',
                 borderRadius: '50%',
                 transform: `translate(${position.x}px, ${position.y}px)`,
                 display: 'flex',
