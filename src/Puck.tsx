@@ -9,12 +9,13 @@ type PuckHandle = CircleHandle & {
     getDistance: (other: CircleHandle) => number
 }
 
-function Puck({ ref, playerRef, opponentRef, onScore, pausedRef, radius = 25 }: {
+function Puck({ ref, playerRef, opponentRef, onScore, onGoalChange, pausedRef, radius = 25 }: {
     pausedRef: RefObject<boolean>
     ref?: Ref<PuckHandle>
     playerRef: RefObject<CircleHandle | null>
     opponentRef: RefObject<CircleHandle | null>
     onScore: (playerPoints: number, opponentPoints: number) => void
+    onGoalChange: (show: boolean) => void
     radius?: number
 }) {
     const [explosion, setExplosion] = useState<{ x: number; y: number; size: number } | null>(null)
@@ -94,6 +95,8 @@ function Puck({ ref, playerRef, opponentRef, onScore, pausedRef, radius = 25 }: 
                 if (touchesPlayer || touchesOpponent || playerScores || opponentScores) {
                     velocityRef.current = { x: 0, y: 0 }
                     pausedRef.current = true
+                    // Only crossing a goal boundary shows the goal indicator.
+                    onGoalChange(playerScores || opponentScores)
 
                     if (touchesPlayer || touchesOpponent){
                         setExplosion({
@@ -107,6 +110,7 @@ function Puck({ ref, playerRef, opponentRef, onScore, pausedRef, radius = 25 }: 
                         opponentRef.current?.resetPosition()
                         circleRef.current?.resetPosition()
                         setExplosion(null)
+                        onGoalChange(false)
                         previousTime = null
                         pausedRef.current = false
                     }, 2000)
@@ -135,8 +139,9 @@ function Puck({ ref, playerRef, opponentRef, onScore, pausedRef, radius = 25 }: 
             window.cancelAnimationFrame(animationFrame)
             window.clearTimeout(resetTimer)
             pausedRef.current = false
+            onGoalChange(false)
         }
-    }, [playerRef, opponentRef, onScore, pausedRef])
+    }, [playerRef, opponentRef, onScore, onGoalChange, pausedRef])
 
     return (
         <>
