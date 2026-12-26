@@ -42,7 +42,7 @@ function Music() {
         }
     }
     return(
-        <button onClick={togglePlay}>Pause/Play Music</button>
+        <button style={{width: "806px", margin: "0 auto"}} onClick={togglePlay}>Pause/Play Music</button>
     )
 
 }
@@ -50,10 +50,11 @@ function Music() {
 function Points({ points, showGoal }: { points: PointsTotal; showGoal: boolean }) {
     return(
         <>
-            <h2>Points</h2>
-            <p>Player 1: {points.player}</p>
-            <p>Player 2: {points.opponent}</p>
-            {showGoal && <img style={{width: "400px", height: "200px", margin: "auto"}} src={goalImage} alt="Goal!" />}
+            <div style={{ display: 'flex', justifyContent: 'space-between', width: '800px', maxWidth: '100%', margin: '0 auto' }}>
+                <p>Player 1: {points.player} points</p>
+                <p>Player 2: {points.opponent} points</p>
+            </div>
+            {showGoal && <img style={{width: "400px", height: "200px", margin: "8px auto 0"}} src={goalImage} alt="Goal!" />}
         </>
     )
 }
@@ -73,7 +74,7 @@ function Container({ onScore, onGoalChange }: { onScore: OnScore; onGoalChange: 
                     height: 500px;
                     border: 3px solid black;
                     position: relative;
-                    margin: auto;
+                    margin: 12px auto 0;
                     background-image: url(assets/Stars.png);
                     background-repeat: repeat;
                 }`}
