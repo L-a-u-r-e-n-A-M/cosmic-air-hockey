@@ -7,6 +7,7 @@ import Opponent from './Opponent';
 import sayings from './Sayings.ts';
 import './App.css'
 import goalImage from '../assets/GOAL.png'
+import starsImage from '../assets/Stars.png'
 import {Synth} from "beepbox";
 
 type PointsTotal = { player: number; opponent: number }
@@ -110,7 +111,7 @@ function Container({ onScore, onGoalChange }: { onScore: OnScore; onGoalChange: 
                     border: 3px solid black;
                     position: relative;
                     margin: 12px auto 0;
-                    background-image: url(/assets/Stars.png);
+                    background-image: url("${starsImage}");
                     background-repeat: repeat;
                 }`}
         </style>
