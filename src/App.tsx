@@ -1,9 +1,10 @@
-import {useCallback, useRef, useState} from 'react'
+import {useCallback, useRef, useState, useEffect} from 'react'
 import type {CircleHandle} from './Circle'
 import type {PuckHandle} from './Puck';
 import Player from './Player';
 import Puck from './Puck';
 import Opponent from './Opponent';
+import sayings from './Sayings.ts';
 import './App.css'
 import goalImage from '../assets/GOAL.png'
 import {Synth} from "beepbox";
@@ -28,6 +29,7 @@ function App() {
         <Points points={points} showGoal={showGoal} />
         <Container onScore={handleScore} onGoalChange={setShowGoal} />
         <Music/>
+        <Hints/>
     </>
   )
 }
@@ -45,6 +47,25 @@ function Music() {
         <button style={{width: "806px", margin: "0 auto"}} onClick={togglePlay}>Pause/Play Music</button>
     )
 
+}
+
+function Hints() {
+    let [index, setIndex] = useState(0);
+    useEffect(() =>{
+        const interval = setInterval(() =>{
+            if (index < sayings.length - 1){
+                setIndex(index + 1);
+            } else {
+                setIndex(0);
+            }
+        }, 2000);
+
+        return () => {
+            clearInterval(interval);
+        }
+    }, [index])
+
+    return(<p>{sayings[index]}</p>)
 }
 
 function Points({ points, showGoal }: { points: PointsTotal; showGoal: boolean }) {
