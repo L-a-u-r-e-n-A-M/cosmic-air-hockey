@@ -110,7 +110,7 @@ function Container({ onScore, onGoalChange }: { onScore: OnScore; onGoalChange: 
                     border: 3px solid black;
                     position: relative;
                     margin: 12px auto 0;
-                    background-image: url(assets/Stars.png);
+                    background-image: url(/assets/Stars.png);
                     background-repeat: repeat;
                 }`}
         </style>

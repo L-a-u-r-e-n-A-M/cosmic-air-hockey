@@ -9,52 +9,52 @@ const MERCURY_MARS_BOOST = 5;
 // masses are *10^24 kg, radii are in kms
 const planets = [
     {
-        image: "assets/Mercury.png",
+        image: "/assets/Mercury.png",
         mass: 0.330*ROCKY_PLANET_BOOST*MERCURY_MARS_BOOST,
         radius: 2439.5/SCALE_CONST
     },
     {
-        image: "assets/Venus.png",
+        image: "/assets/Venus.png",
         mass: 4.87* ROCKY_PLANET_BOOST,
         radius: 6052/SCALE_CONST
     },
     {
-        image: "assets/Earth.png",
+        image: "/assets/Earth.png",
         mass: 5.97*ROCKY_PLANET_BOOST,
         radius: 6378/SCALE_CONST
     },
     {
-        image: "assets/Mars.png",
+        image: "/assets/Mars.png",
         mass: 0.642*ROCKY_PLANET_BOOST*MERCURY_MARS_BOOST,
         radius: 3396/SCALE_CONST
     },
     {
-        image: "assets/Jupiter.png",
+        image: "/assets/Jupiter.png",
         mass: 1898/GAS_GIANT_NERF,
         radius: 71492/GAS_GIANT_SCALE_CONST
     },
     {
-        image: "assets/Saturn.png",
+        image: "/assets/Saturn.png",
         mass: 568/GAS_GIANT_NERF,
         radius: 60268/GAS_GIANT_SCALE_CONST
     },
     {
-        image: "assets/Uranus.png",
+        image: "/assets/Uranus.png",
         mass: 86.8/GAS_GIANT_NERF,
         radius: 25559/GAS_GIANT_SCALE_CONST
     },
     {
-        image: "assets/Neptune.png",
+        image: "/assets/Neptune.png",
         mass: 102/GAS_GIANT_NERF,
         radius: 24764/GAS_GIANT_SCALE_CONST
     },
     {
-        image: "assets/Pluto.png",
+        image: "/assets/Pluto.png",
         mass: 0.0130*ROCKY_PLANET_BOOST*PLUTO_BOOST,
         radius: 1188/SCALE_CONST
     },
     {
-        image: "assets/CosmicDonut.png",
+        image: "/assets/CosmicDonut.png",
         mass: 8*ROCKY_PLANET_BOOST,
         radius: 10000/SCALE_CONST,
     }
