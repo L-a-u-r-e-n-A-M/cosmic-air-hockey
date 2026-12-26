@@ -10,8 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "beepbox": "^4.2.0",
+    "jsfxr": "^1.4.1",
+    "ls": "^1.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "scripts": "^0.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.19",

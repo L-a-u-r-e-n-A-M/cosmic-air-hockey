@@ -6,6 +6,7 @@ import Puck from './Puck';
 import Opponent from './Opponent';
 import './App.css'
 import goalImage from '../assets/GOAL.png'
+import {Synth} from "beepbox";
 
 type PointsTotal = { player: number; opponent: number }
 type OnScore = (playerPoints: number, opponentPoints: number) => void
@@ -25,9 +26,25 @@ function App() {
   return (
     <>
         <Points points={points} showGoal={showGoal} />
-      <Container onScore={handleScore} onGoalChange={setShowGoal} />
+        <Container onScore={handleScore} onGoalChange={setShowGoal} />
+        <Music/>
     </>
   )
+}
+
+function Music() {
+    const synth = new Synth("9n31s6k0l00e0ct0Ya7g0cj07r2i0o432T1v1u61f0qwx10v311d08A5F2B6Q0530Pf636E2b677T1v1u61f0qwx10v311d08A5F2B6Q0530Pf636E2b677T6v1u74f10q8q00d03W4E122T4v1uf0f0q011z6666ji8k8k3jSBKSJJAArriiiiii07JCABrzrrrrrrr00YrkqHrsrrrrjr005zrAqzrjzrrqr1jRjrqGGrrzsrsA099ijrABJJJIAzrrtirqrqjqixzsrAjrqjiqaqqysttAJqjikikrizrHtBJJAzArzrIsRCITKSS099ijrAJS____Qg99habbCAYrDzh00E0b4h0h42d5oid18R5hlw00000000000000000p254FDMRk3jjjpjljjjnjljjjnjljjjEidBddJtttddtJJJddBtttddu5mi5JJZRdldlZZZZddarnWFDMldldcznnnjjn2OdJJJetPlJJJllJtlllJlllQz9kQOddczO5dd5dvxaqGCq_xiJmNiTldHVaAqrdaFCR-GGHgAAejq_6ntCWvCltWXmppJvLlZpkBd7QEwWpayCCiEFFJFAaII8V4zAhQNW0Z1vBQ4t2p-sAD0Aqqc18Sqcyidd6jhAihV97AihVaoO6oO9FD9O9FCPjy5a9pD9CCsCqpOpFD9CCsCqpOpFD9CCqr789D8Edv8Oa3n0");
+    function togglePlay(){
+        if (synth.playing){
+            synth.pause();
+        } else {
+            synth.play();
+        }
+    }
+    return(
+        <button onClick={togglePlay}>Pause/Play Music</button>
+    )
+
 }
 
 function Points({ points, showGoal }: { points: PointsTotal; showGoal: boolean }) {

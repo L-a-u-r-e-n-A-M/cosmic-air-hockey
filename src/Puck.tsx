@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {goalSound, collisionSound} from "./sfx.ts"
 import type { Ref, RefObject, } from 'react';
 import {type CircleHandle} from "./Circle";
 import Circle from "./Circle";
@@ -98,7 +99,13 @@ function Puck({ ref, playerRef, opponentRef, onScore, onGoalChange, pausedRef, r
                     // Only crossing a goal boundary shows the goal indicator.
                     onGoalChange(playerScores || opponentScores)
 
+                    if (playerScores || opponentScores ){
+                        goalSound.play();
+                    }
+
                     if (touchesPlayer || touchesOpponent){
+                        collisionSound.play();
+
                         setExplosion({
                             x: position.x + puck.getRadius(),
                             y: position.y + puck.getRadius(),
