@@ -1,14 +1,14 @@
 const sayings: string[] = [
     "Hello, and welcome to Cosmic Air Hockey!",
-    "You are an all-powerful being with the ability to move planets... what should you do with this ability? " +
-    "Well, play air hockey of course!",
+    "You are an all-powerful being with the ability to move planets...",
+    "What should you do with this ability? Well, play air hockey of course!",
     "The center planet, or 'puck', is gravitationally attracted to the other two planets.",
     "Get the planet to the opponent's side to gain points!",
     "The closer you get to the puck, the stronger the gravity is",
     "Be careful not to let the puck collide with your planet!",
     "Player 1 (left) uses ASWD. Player 2 (right) uses the arrow keys",
     "Tip: Get close to the planet to bring it over to your side, then get in front of it to launch it toward the opponent!.",
-    "Player 1 can use keys 1 through 9 to toggle planets. Player 2 can toggle planets using ZXCVBNM,./",
+    "Player 1 can use the 123456789 keys to toggle planets. Player 2 can toggle planets using ZXCVBNM,./",
     "The planets are, in order, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Pluto, and Cosmic Donut",
     "What, you're saying Pluto isn't a planet? Well, it was included anyways for... um... historical accuracy",
     "Cosmic Donut isn't a planet either? Well, it was also included for... erm... HISTORICAL ACCURACY!",

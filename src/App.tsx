@@ -58,14 +58,14 @@ function Hints() {
             } else {
                 setIndex(0);
             }
-        }, 2000);
+        }, 20000);
 
         return () => {
             clearInterval(interval);
         }
     }, [index])
 
-    return(<p>{sayings[index]}</p>)
+    return(<div style={{margin: '2px auto 0'}}><p style={{ width:'806px', textAlign: 'left'}}>{sayings[index]}</p></div>)
 }
 
 function Points({ points, showGoal }: { points: PointsTotal; showGoal: boolean }) {
