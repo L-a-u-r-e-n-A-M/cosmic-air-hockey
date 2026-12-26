@@ -7,7 +7,7 @@ const MERCURY_MARS_BOOST = 5;
 
 // this gives the actual masses and radii of these planets
 // masses are *10^24 kg, radii are in kms
-const images = [
+const planets = [
     {
         image: "assets/Mercury.png",
         mass: 0.330*ROCKY_PLANET_BOOST*MERCURY_MARS_BOOST,
@@ -60,4 +60,4 @@ const images = [
     }
 ]
 
-export default images;
+export default planets;

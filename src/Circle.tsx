@@ -1,6 +1,6 @@
 import { useImperativeHandle, useLayoutEffect, useEffect, useRef, useState } from 'react'
 import type { Ref, RefObject } from 'react'
-import images from './images';
+import planets from './planets.ts';
 
 // types of some necessary functions for Circle
 type CircleHandle = {
@@ -23,8 +23,8 @@ function Circle({ ref, movementArea = 'full', pausedRef }: {
     movementArea?: 'left' | 'right' | 'full'
 }) {
     const [position, setPosition] = useState({ x: 0, y: 0 });
-    const [mass, setMass] = useState(images[0].mass);
-    const [radius, setRadius] = useState(images[0].radius);
+    const [mass, setMass] = useState(planets[0].mass);
+    const [radius, setRadius] = useState(planets[0].radius);
     const [planetNumber, setPlanetNumber] = useState(0)
     const letters = ['z','x','c','v','b','n','m',',','.','/'];
 
@@ -91,8 +91,8 @@ function Circle({ ref, movementArea = 'full', pausedRef }: {
             if (movementArea === "full"){
                 let num = Math.floor(Math.random() * 4);
                 setPlanetNumber(num);
-                setRadius(images[num].radius);
-                setMass(images[num].mass);
+                setRadius(planets[num].radius);
+                setMass(planets[num].mass);
             }
         }
 
@@ -115,8 +115,8 @@ function Circle({ ref, movementArea = 'full', pausedRef }: {
         if (movementArea === 'full'){
             let num = Math.floor(Math.random() * 4);
             setPlanetNumber(num);
-            setRadius(images[num].radius);
-            setMass(images[num].mass);
+            setRadius(planets[num].radius);
+            setMass(planets[num].mass);
         }
 
         function handleKeyDown(event: KeyboardEvent) {
@@ -132,19 +132,19 @@ function Circle({ ref, movementArea = 'full', pausedRef }: {
             if (!isNaN(Number(key)) && movementArea === "left"){
                 if (key != '0'){
                     setPlanetNumber(Number(key) - 1);
-                    setMass(images[Number(key)-1].mass);
-                    setRadius(images[Number(key)-1].radius);
+                    setMass(planets[Number(key)-1].mass);
+                    setRadius(planets[Number(key)-1].radius);
                 }
                 else {
                     setPlanetNumber(9);
-                    setMass(images[9].mass);
-                    setRadius(images[9].radius);
+                    setMass(planets[9].mass);
+                    setRadius(planets[9].radius);
                 }
             }
             if (letters.includes(key) && movementArea === "right"){
                 setPlanetNumber(letters.indexOf(key));
-                setMass(images[letters.indexOf(key)].mass);
-                setRadius(images[letters.indexOf(key)].radius);
+                setMass(planets[letters.indexOf(key)].mass);
+                setRadius(planets[letters.indexOf(key)].radius);
             }
         }
 
@@ -173,7 +173,7 @@ function Circle({ ref, movementArea = 'full', pausedRef }: {
             }}
         >
             <img
-                src={images[planetNumber].image}
+                src={planets[planetNumber].image}
                 alt={"image of a planet"}
                 style={{
                     width: '100%',
