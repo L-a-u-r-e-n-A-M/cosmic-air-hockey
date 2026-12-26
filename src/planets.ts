@@ -55,7 +55,7 @@ const planets = [
     },
     {
         image: "assets/CosmicDonut.png",
-        mass: 1,
+        mass: 8*ROCKY_PLANET_BOOST,
         radius: 10000/SCALE_CONST,
     }
 ]
